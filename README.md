@@ -2,6 +2,10 @@
 
 PULSE is a local Windows system monitor for finding what occupies disk space and investigating when CPU, memory, or GPU usage changed.
 
+**See what a scan could and couldn't measure.** In one engineering review PULSE found **1.61 TB** while Windows reported **1.67 TB** in use. The scan exposed **602 access errors** and reported the gap as unexplained rather than treating the scan as complete.
+
+[Run PULSE on Windows](#run-on-windows) · [Read the engineering review](ENGINEERING_REVIEWS.md) · [See the native verification](#verification)
+
 ![PULSE Storage Explorer showing a real NTFS scan of seven synthetic files, grouped in a treemap](docs/media/storage-explorer.png)
 
 ## What it does
