@@ -1,7 +1,6 @@
-# Engineering reviews (Astra, read-only)
+# Engineering reviews
 
-Astra = OpenAI Codex CLI 0.163.0 using `gpt-6-astra` at `model_reasoning_effort=high`, `-s read-only --ephemeral`,
-through the user's existing ChatGPT login (no API key). Claude implements; Astra only reviews.
+These notes record the issues found, what changed, and how the changes were checked. They include AI-assisted code review and checks run on Windows. Deferred findings are listed alongside fixes.
 
 ## Checkpoint A — Storage scanner (`scanner.rs`, `categories.rs`)
 

@@ -1,33 +1,20 @@
 # PULSE
 
-PULSE is a local Windows system monitor for finding what occupies disk space and investigating when CPU, memory, or GPU usage changed.
+Local Windows diagnostics. Find what fills a drive, see which processes are using memory, and look back at CPU, GPU and disk activity.
 
-**See what a scan could and couldn't measure.** In one engineering review PULSE found **1.61 TB** while Windows reported **1.67 TB** in use. The scan exposed **602 access errors** and reported the gap as unexplained rather than treating the scan as complete.
+![PULSE Storage Explorer showing a Windows folder treemap and the coverage summary from a saved drive scan](docs/media/storage-explorer-live.jpg)
 
-[Run PULSE on Windows](#run-on-windows) · [Read the engineering review](ENGINEERING_REVIEWS.md) · [See the native verification](#verification)
+*PULSE running on Windows, zoomed into the Windows folder. The summary cards above the map describe the full saved drive scan.*
 
-![PULSE Storage Explorer showing a real NTFS scan of seven synthetic files, grouped in a treemap](docs/media/storage-explorer.png)
+## What you can do
 
-## What it does
+- **Find large files and folders.** Scan a drive or folder, drill into a treemap, and compare allocated space with logical file size. Reopen saved scans without scanning again.
+- **Investigate a memory spike.** See the Windows memory breakdown and compare recorded process snapshots around a spike. Metrics that Windows or the hardware does not report are marked unavailable.
+- **Look back at system activity.** Review CPU, GPU, memory, disk and network history. Samples are stored in a local SQLite database. Pause recording from any view or export a time range to CSV.
 
-- **Storage Explorer** scans a folder or volume on demand. Drill into the treemap, switch between allocated and logical size, filter results, and reopen saved scans. The coverage view reports paths the scanner could not read.
-- **Processes & Memory** shows process working sets, commit, CPU and available GPU measurements alongside Windows memory composition. Recorded snapshots help explain which processes grew around a spike.
-- **History** records samples in a local SQLite database, with configurable retention, timeline inspection and CSV export. Live monitoring can be paused from any view.
+## Build and run
 
-## Architecture
-
-Windows APIs provide filesystem and telemetry data to a Rust core. The core owns sampling, scan jobs, persistence and system actions. Tauri commands and events connect it to a React and TypeScript interface. ECharts renders time series and the storage view uses a zoomable treemap.
-
-```mermaid
-flowchart LR
-  Windows["Windows APIs and NTFS"] --> Rust["Rust sampler and scanner"]
-  Rust --> Local["SQLite history and saved scans"]
-  Rust <-->|"Tauri commands and events"| UI["React and TypeScript"]
-```
-
-## Run on Windows
-
-Use Windows with WebView2, a Vite-compatible Node.js version (20.19+, 22.12+, or newer supported releases, verified on 26.13.1), and the Rust MSVC toolchain with the Visual Studio C++ build tools and Windows SDK.
+On Windows, install WebView2, Node.js 22.12 or newer on a supported release, and the Rust MSVC toolchain with the Visual Studio C++ Build Tools and Windows SDK.
 
 ```powershell
 npm ci
@@ -35,28 +22,23 @@ npm run tauri -- build --debug --no-bundle
 .\src-tauri\target\debug\pulse.exe
 ```
 
-Open **Storage Explorer → Scan a folder** and choose a directory. In **Processes & Memory**, check that live values update. **History** begins filling as the app runs. Settings, history and scans are stored under `%APPDATA%\PULSE`.
+Start with **Storage Explorer → Scan a folder…**. Open **History** after PULSE has collected a few samples. Settings, history and saved scans live under %APPDATA%\PULSE.
 
-## Verification
+## How to read a scan
+
+Windows reports space used across the volume. PULSE separately reports the file allocation it could account for. In the scan shown above, PULSE found **1.61 TB** while Windows reported **1.67 TB** in use. The Coverage view reported **602 access errors** and kept the difference visible. Those errors are not an estimate of how many bytes were missed.
+
+File allocation can differ from physical disk usage. Process I/O includes more than disk traffic. Some hardware sensors need an elevated LibreHardwareMonitor process on loopback; unsupported readings are not filled with zeroes.
+
+## Development and verification
+
+The Windows sampler and NTFS scanner are written in Rust. Tauri connects them to a React and TypeScript interface; ECharts plots time-series data.
 
 ```powershell
 npm run build
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
 
-The TypeScript/Vite build and Rust debug build passed. The Rust test target compiled with zero tests. The native WebView2 run scanned an NTFS fixture containing seven files across five child folders, checked the saved scan count, switched to logical size and drilled into a child folder. It also observed advancing timestamps, a rendered history chart, a nonempty process list, and working pause/resume.
+The frontend and Rust builds passed; the Rust test target compiled with zero tests. Native smoke checks covered a seven-file NTFS fixture, treemap drill-down, saved scan counts, switching size modes, live sampling, history and pause/resume. The fixture checks the workflow, not full-drive performance. This verification did not cover elevated sensor collection, process termination, recycling files, or installer behavior.
 
-The seven-file scan reached the first expected rows in about 20 ms on the verification machine, measured from the native scan request to the rendered row on one warm rerun. This fixture checks end-to-end behavior. It gives no throughput estimate for a full volume.
-
-<details>
-<summary>Recorded telemetry in the native app</summary>
-
-![PULSE History showing CPU, memory, temperatures and throughput recorded on the same Windows machine](docs/media/history.png)
-
-</details>
-
-## Status and limitations
-
-PULSE is an early Windows desktop project. Windows permissions can limit scan coverage. Logical byte counts can differ from allocated storage, and the process I/O counter includes more than disk traffic. Some board sensors require an elevated LibreHardwareMonitor process on loopback. This verification covered read-only workflows at standard permissions. It did not cover elevated sensor collection, process termination, recycling files, or release installer behavior.
-
-The project is [MIT licensed](LICENSE). For engineering context and remaining work, see the [progress log](PROGRESS.md) and [review notes](ENGINEERING_REVIEWS.md).
+[Engineering reviews](ENGINEERING_REVIEWS.md) · [Project status](PROGRESS.md) · [MIT license](LICENSE)
