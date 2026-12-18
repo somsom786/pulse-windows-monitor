@@ -14,15 +14,17 @@ Local Windows diagnostics. Find what fills a drive, see which processes are usin
 
 ## Build and run
 
-On Windows, install WebView2, Node.js 22.12 or newer on a supported release, and the Rust MSVC toolchain with the Visual Studio C++ Build Tools and Windows SDK.
+On Windows, install Git, WebView2, Node.js 22.12 or newer on a supported release, and the Rust MSVC toolchain with the Visual Studio C++ Build Tools and Windows SDK. Run the following in PowerShell. This builds a debug app from source, not an installer.
 
 ```powershell
+git clone https://github.com/somsom786/pulse-windows-monitor.git
+cd pulse-windows-monitor
 npm ci
 npm run tauri -- build --debug --no-bundle
 .\src-tauri\target\debug\pulse.exe
 ```
 
-Start with **Storage Explorer → Scan a folder…**. Open **History** after PULSE has collected a few samples. Settings, history and saved scans live under %APPDATA%\PULSE.
+The **PULSE** desktop window should open. In **Storage Explorer → Scan a folder…**, choose a small folder you can already read. The treemap should show which files and subfolders take the most space. Open **History** after PULSE has collected a few samples. Settings, history and saved scans live under %APPDATA%\PULSE.
 
 ## How to read a scan
 
