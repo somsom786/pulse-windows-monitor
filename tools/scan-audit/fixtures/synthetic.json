@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "meta": {
+    "scope": "volume",
+    "cancelled": false,
+    "volumeTotal": 2199023255552,
+    "volumeFree": 549755813888,
+    "totalAlloc": 1099511627776,
+    "errors": 3
+  },
+  "errors": [
+    {"path": "protected", "code": 5},
+    {"path": "restricted", "code": 5},
+    {"path": "busy", "code": 32}
+  ],
+  "skippedLinks": ["archive-link"]
+}
